@@ -71,3 +71,11 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - Beta 期伸展領域文案目前為 `en` + `zh-TW` 雙語，其餘 16 語系暫回退英文；轉正前建議補齊 16 語系並執行 5 角色黑盒假人驗貨（Persona QA）。
 - **下一步**：由常駐窗口「GH 發布員」單線排隊建倉、推送 `main`、啟用 Pages 並投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T15:57:19.366Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/stretch-flow（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/stretch-flow/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs stretch-flow --sync --queue` 投遞至 `webApps` 待合批收錄。
