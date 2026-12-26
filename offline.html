@@ -1,0 +1,3997 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Stretch Flow">
+  <meta name="description" content="Stretch Flow — four guided stretch routines (Morning, Desk, Post-Run, Bedtime) with left/right switch chimes and joint-relief timers. Free, offline, zero ads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stretch Flow">
+  <meta property="og:description" content="Four guided stretch routines with left/right switch chimes and joint-relief timers. No account, no paywall, works offline.">
+  <title>Stretch Flow</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f4ee;
+  --surface: #fffef9;
+  --surface-alt: #efece3;
+  --ink: #24302a;
+  --ink-soft: #546159;
+  --accent: #3c6252;
+  --accent-hover: #2f4f42;
+  --accent-soft: #e3ece7;
+  --accent-ink: #ffffff;
+  --warm: #a85a36;
+  --warm-soft: #f7eae3;
+  --danger: #9f332c;
+  --line: #e2dfd5;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --tap-min: 44px;
+  --shadow: 0 2px 14px rgba(36, 48, 42, 0.05);
+  --top-gap: 18px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --top-gap: clamp(14px, 2.4svh, 30px);
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --top-gap: 12px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(18px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Error recovery banner */
+.error-banner {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top, 0px)) 14px auto 14px;
+  z-index: 200;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  font-size: 0.92rem;
+}
+
+.error-banner[hidden] {
+  display: none;
+}
+
+.error-banner span {
+  flex: 1 1 12rem;
+}
+
+.error-banner button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Generic buttons & focus */
+button,
+select,
+#offline {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Header (R100 ultra-clean single row) */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.brand strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+#version {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: text;
+}
+
+#version .byline {
+  opacity: 0.82;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0;
+  box-shadow: 0 1px 2px rgba(36, 48, 42, 0.04);
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-btn[aria-pressed="false"] {
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+}
+
+/* Routine Tabs */
+.routine-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.routine-tab {
+  min-height: 52px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  text-align: center;
+}
+
+.routine-tab svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.tab-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-time {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+.routine-tab[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(60, 98, 82, 0.35);
+  color: var(--accent);
+}
+
+/* Workspace layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stage-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 20px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Top segment progress strip */
+.segment-bar {
+  display: flex;
+  gap: 4px;
+  height: 5px;
+  width: 100%;
+}
+
+.segment {
+  flex: 1;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.segment-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s linear;
+}
+
+.segment.is-transition .segment-fill {
+  background: var(--warm);
+}
+
+/* Active Session View */
+.session-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.session-view[hidden] {
+  display: none;
+}
+
+.stage-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.phase-badge.is-left,
+.phase-badge.is-right,
+.phase-badge.is-both {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.phase-badge.is-switch,
+.phase-badge.is-rest {
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+.step-counter {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero visual (Pose ring + big countdown) */
+.hero-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 34px);
+  padding-block: 4px;
+}
+
+.ring-wrap {
+  position: relative;
+  width: clamp(168px, 34vw, 224px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  stroke: var(--surface-alt);
+  stroke-width: 7;
+}
+
+.ring-fill {
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.14s linear, stroke 0.25s ease;
+}
+
+.stage-card.is-transition .ring-fill {
+  stroke: var(--warm);
+}
+
+.pose-frame {
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  background: #f9f8f3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(226, 223, 213, 0.7);
+}
+
+#poseSvg {
+  width: 86%;
+  height: 86%;
+  color: var(--ink);
+  transition: transform 0.28s ease;
+}
+
+#poseSvg.is-mirrored {
+  transform: scaleX(-1);
+}
+
+#poseSvg .mat-line {
+  stroke: #d4d0c4;
+  stroke-width: 2;
+}
+
+#poseSvg .pose-body {
+  stroke: var(--ink);
+  stroke-width: 5.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+#poseSvg .pose-limb-soft {
+  stroke: #66756d;
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+#poseSvg .pose-head {
+  fill: var(--ink);
+  stroke: none;
+}
+
+#poseSvg .pose-joint {
+  fill: rgba(168, 90, 54, 0.2);
+  stroke: var(--warm);
+  stroke-width: 1.8;
+}
+
+#poseSvg .pose-arrow {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 2.5 3.8;
+  fill: none;
+}
+
+.stage-card.is-transition #poseSvg .pose-arrow {
+  stroke: var(--warm);
+}
+
+#poseSvg .pose-prop {
+  stroke: #b9b5a6;
+  stroke-width: 2.6;
+  fill: none;
+}
+
+.timer-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.timer-display {
+  display: block;
+  font-size: clamp(3rem, 9.5vw, 4.9rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-width: 5ch;
+  text-align: center;
+}
+
+.stage-card.is-transition .timer-display {
+  color: var(--warm);
+}
+
+.breath-cue {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  min-height: 1.4em;
+  text-align: center;
+}
+
+.stage-card.is-running .breath-cue {
+  color: var(--accent);
+}
+
+.stage-card.is-transition .breath-cue {
+  color: var(--warm);
+}
+
+/* Pose copy */
+.pose-copy {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 6px;
+}
+
+.pose-name {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.6vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.pose-target {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pose-cue {
+  margin: 4px auto 0;
+  max-width: 34rem;
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  min-height: 2.8em;
+  text-wrap: balance;
+}
+
+/* Next step bar */
+.next-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 0.88rem;
+  min-height: 40px;
+}
+
+.next-label {
+  color: var(--ink-soft);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.next-name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next-dur {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Completion View */
+.complete-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 20px 8px;
+}
+
+.complete-view[hidden] {
+  display: none;
+}
+
+.complete-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.complete-icon svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 2;
+}
+
+.complete-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.complete-sub {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+}
+
+.complete-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.stat-cell {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-cell span {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.stat-cell strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Transport bar */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  min-height: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 10px rgba(60, 98, 82, 0.22);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-alt);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid transparent;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.transport-main {
+  flex: 1;
+  min-height: 54px;
+  font-size: 1.05rem;
+  border-radius: 999px;
+}
+
+.transport-main svg {
+  width: 20px;
+  height: 20px;
+}
+
+.transport-icon {
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.transport-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.transport-reset {
+  width: 46px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  margin-inline-start: 4px;
+}
+
+.transport-reset svg {
+  width: 19px;
+  height: 19px;
+}
+
+.audio-notice {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* Queue Column (Desktop right panel / Mobile below fold) */
+.queue-column {
+  min-width: 0;
+}
+
+.queue-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.queue-header h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.queue-meta {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pose-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pose-row-btn {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: start;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.pose-row-btn:hover {
+  background: var(--bg);
+}
+
+.pose-row-btn.is-active {
+  background: var(--accent-soft);
+  border-color: rgba(60, 98, 82, 0.28);
+}
+
+.pose-row-btn.is-done .row-title {
+  color: var(--ink-soft);
+}
+
+.row-index {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.pose-row-btn.is-active .row-index {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.pose-row-btn.is-done .row-index {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.row-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-sub {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.row-dur {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* History summary strip inside Queue Card */
+.history-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.history-item span {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.history-item strong {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Help Dialog */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 31rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(24, 32, 28, 0.22);
+}
+
+dialog::backdrop {
+  background: rgba(36, 48, 42, 0.36);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.help-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lang-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#language {
+  min-width: max(7.6rem, 128px);
+  min-height: 44px;
+  padding: 6px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+
+#shareBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.92rem;
+}
+
+#shareBtn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.help-section {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.help-section h3 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.help-section p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.help-note {
+  color: var(--ink-soft);
+  font-size: 0.84rem !important;
+}
+
+.pref-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 6px;
+  font-size: 0.9rem;
+}
+
+.seg-group,
+.pref-inline {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg-btn {
+  min-height: 40px;
+  min-width: 48px;
+  padding: 6px 11px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.backup-actions button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+}
+
+.danger-text {
+  color: var(--danger);
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#update:disabled {
+  opacity: 0.6;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#offline small {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* Version history */
+#versions {
+  margin-block: 12px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+#versions p {
+  margin: 6px 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.current-version {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 4px;
+}
+
+#versions [hidden] {
+  display: none;
+}
+
+footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+footer p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+/* Top-layer Toast with optional Undo (R098/R099) */
+#toast {
+  display: none;
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+#toast:popover-open,
+#toast.show {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#toastUndo {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+#toastUndo[hidden] {
+  display: none;
+}
+
+/* Responsive: Tablet / Mobile Portrait (<= 859px) */
+@media (max-width: 859px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .routine-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .routine-tab {
+    flex-direction: column;
+    min-height: 54px;
+    padding: 6px 4px;
+    gap: 2px;
+  }
+
+  .routine-tab svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .tab-label {
+    font-size: 0.78rem;
+  }
+
+  .tab-time {
+    display: none;
+  }
+
+  .stage-card {
+    padding: 14px 14px 14px;
+    gap: 10px;
+    border-radius: 20px;
+  }
+
+  .hero-visual {
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 0;
+  }
+
+  .ring-wrap {
+    width: clamp(148px, 42vw, 186px);
+  }
+
+  .timer-display {
+    font-size: clamp(2.85rem, 13vw, 3.6rem);
+  }
+
+  .breath-cue {
+    margin-top: 2px;
+    font-size: 0.86rem;
+  }
+
+  .pose-name {
+    font-size: 1.24rem;
+  }
+
+  .pose-cue {
+    font-size: 0.86rem;
+    min-height: 2.5em;
+  }
+
+  .next-row {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    min-height: 36px;
+  }
+
+  .complete-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .transport-main {
+    min-height: 52px;
+  }
+}
+
+/* Compact short mobile / landscape */
+@media (max-height: 500px) and (max-width: 900px) {
+  .hero-visual {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .ring-wrap {
+    width: 132px;
+  }
+
+  .pose-cue {
+    min-height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" hidden role="alert">
+    <span id="errorText">Something unexpected happened.</span>
+    <button id="errorReload" type="button">Reload</button>
+    <button id="errorReset" type="button">Reset settings</button>
+  </div>
+
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">Stretch Flow</strong>
+        <small id="version" dir="ltr">v001 · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="Sound cues" aria-pressed="true">
+          <svg id="soundIconOn" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M18.6 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+            <path d="M16 9l5 6M21 9l-5 6"/>
+          </svg>
+        </button>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav id="routineTabs" class="routine-tabs" role="tablist" aria-label="Stretch routines">
+      <button class="routine-tab" type="button" role="tab" data-routine="morning" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="tab-label" id="tabMorning">Morning</span>
+        <span class="tab-time" id="timeMorning">0:00</span>
+      </button>
+      <button class="routine-tab" type="button" role="tab" data-routine="desk" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="10" rx="2"/><path d="M2 19h20M9 15v4M15 15v4"/></svg>
+        <span class="tab-label" id="tabDesk">Desk</span>
+        <span class="tab-time" id="timeDesk">0:00</span>
+      </button>
+      <button class="routine-tab" type="button" role="tab" data-routine="postRun" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l4-6 3 3 4-7 5 10"/><path d="M3 20h18"/></svg>
+        <span class="tab-label" id="tabPostRun">Post-Run</span>
+        <span class="tab-time" id="timePostRun">0:00</span>
+      </button>
+      <button class="routine-tab" type="button" role="tab" data-routine="bedtime" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A7.8 7.8 0 0 1 8.8 4a8 8 0 1 0 11.2 11.2z"/></svg>
+        <span class="tab-label" id="tabBedtime">Bedtime</span>
+        <span class="tab-time" id="timeBedtime">0:00</span>
+      </button>
+    </nav>
+
+    <div class="workspace">
+      <section class="stage-column" aria-label="Stretch session">
+        <div class="stage-card" id="stageCard">
+          <div id="segmentBar" class="segment-bar" aria-hidden="true"></div>
+
+          <div id="sessionView" class="session-view">
+            <div class="stage-meta">
+              <span id="phaseBadge" class="phase-badge">Ready</span>
+              <span id="stepCounter" class="step-counter" dir="ltr">1 / 6</span>
+            </div>
+
+            <div class="hero-visual">
+              <div class="ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 220 220" aria-hidden="true">
+                  <circle class="ring-track" cx="110" cy="110" r="98"/>
+                  <circle id="ringProgress" class="ring-fill" cx="110" cy="110" r="98"/>
+                </svg>
+                <div class="pose-frame" id="poseFrame">
+                  <svg id="poseSvg" viewBox="0 0 140 140" role="img" aria-label="Stretch pose diagram"></svg>
+                </div>
+              </div>
+
+              <div class="timer-panel">
+                <output id="timerDisplay" class="timer-display" dir="ltr" aria-live="off">00:25</output>
+                <div id="breathCue" class="breath-cue">Press Start to begin</div>
+              </div>
+            </div>
+
+            <div class="pose-copy">
+              <h1 id="poseName" class="pose-name">Neck Tilt</h1>
+              <p id="poseTarget" class="pose-target">Upper neck &amp; trap</p>
+              <p id="poseCue" class="pose-cue">Drop one ear gently toward the shoulder while keeping the opposite shoulder relaxed down.</p>
+            </div>
+
+            <div id="nextRow" class="next-row">
+              <span id="nextLabel" class="next-label">Next</span>
+              <span id="nextName" class="next-name">Switch side</span>
+              <span id="nextDur" class="next-dur" dir="ltr">25s</span>
+            </div>
+          </div>
+
+          <div id="completeView" class="complete-view" hidden>
+            <div class="complete-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l2.7 2.8L16.2 9.5"/></svg>
+            </div>
+            <h1 id="completeTitle" class="complete-title">Session Complete</h1>
+            <p id="completeSub" class="complete-sub">Well done — your joints thank you.</p>
+            <div class="complete-stats">
+              <div class="stat-cell"><span id="statTimeLabel">Time</span><strong id="statTimeVal" dir="ltr">0:00</strong></div>
+              <div class="stat-cell"><span id="statPosesLabel">Stretches</span><strong id="statPosesVal" dir="ltr">6</strong></div>
+              <div class="stat-cell"><span id="statTodayLabel">Today</span><strong id="statTodayVal" dir="ltr">1</strong></div>
+              <div class="stat-cell"><span id="statStreakLabel">Streak</span><strong id="statStreakVal" dir="ltr">1d</strong></div>
+            </div>
+            <div class="complete-actions">
+              <button id="repeatBtn" class="btn-primary" type="button">Repeat routine</button>
+              <button id="shareSummaryBtn" class="btn-secondary" type="button">Share summary</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="transport" class="transport" role="group" aria-label="Playback controls">
+          <button id="prevBtn" class="btn-secondary transport-icon" type="button" aria-label="Previous stretch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button id="playBtn" class="btn-primary transport-main" type="button">
+            <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="7" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg>
+            <span id="playLabel">Start</span>
+          </button>
+          <button id="nextBtn" class="btn-secondary transport-icon" type="button" aria-label="Next stretch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button id="resetBtn" class="btn-ghost transport-reset" type="button" aria-label="Reset routine">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>
+          </button>
+        </div>
+
+        <p id="audioNotice" class="audio-notice">Tip: Keep the screen awake for audio cues; Silent Mode may mute chimes.</p>
+      </section>
+
+      <aside class="queue-column" aria-label="Routine steps">
+        <div class="queue-card">
+          <div class="queue-header">
+            <h2 id="queueTitle">Routine Steps</h2>
+            <span id="queueMeta" class="queue-meta" dir="ltr">0 / 6</span>
+          </div>
+          <ol id="poseList" class="pose-list"></ol>
+          <div class="history-strip">
+            <div class="history-item">
+              <span id="miniTodayLabel">Today</span>
+              <strong id="miniTodayVal" dir="ltr">0 min</strong>
+            </div>
+            <div class="history-item">
+              <span id="miniStreakLabel">Streak</span>
+              <strong id="miniStreakVal" dir="ltr">0d</strong>
+            </div>
+            <div class="history-item">
+              <span id="miniTotalLabel">Sessions</span>
+              <strong id="miniTotalVal" dir="ltr">0</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-top-row">
+      <label class="lang-control" for="language">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareBtn" class="btn-secondary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+        <span id="shareBtnLabel">Share</span>
+      </button>
+    </div>
+
+    <section class="help-section" aria-labelledby="prefsHeading">
+      <h3 id="prefsHeading">Timer &amp; Audio</h3>
+      <div class="pref-row">
+        <span id="transitionLabel">Side-switch &amp; rest pause</span>
+        <div class="seg-group" role="group" aria-labelledby="transitionLabel">
+          <button type="button" class="seg-btn" data-transition="0">0s</button>
+          <button type="button" class="seg-btn" data-transition="5" aria-pressed="true">5s</button>
+          <button type="button" class="seg-btn" data-transition="10">10s</button>
+        </div>
+      </div>
+      <div class="pref-row">
+        <span id="paceLabel">Hold duration scale</span>
+        <div class="seg-group" role="group" aria-labelledby="paceLabel">
+          <button type="button" class="seg-btn" data-pace="0.75">0.75×</button>
+          <button type="button" class="seg-btn" data-pace="1" aria-pressed="true">1×</button>
+          <button type="button" class="seg-btn" data-pace="1.5">1.5×</button>
+        </div>
+      </div>
+      <div class="pref-row">
+        <span id="prefSoundLabel">Chime cues</span>
+        <div class="pref-inline">
+          <button type="button" id="prefSoundToggle" class="seg-btn" aria-pressed="true">On</button>
+          <button type="button" id="testSoundBtn" class="seg-btn">Test chime</button>
+        </div>
+      </div>
+      <p id="audioHelpNote" class="help-note">On phones, locking the screen, switching apps, or enabling Silent Mode may mute Web Audio chimes. This app requests Screen Wake Lock while running when supported.</p>
+    </section>
+
+    <section class="help-section" aria-labelledby="backupHeading">
+      <h3 id="backupHeading">Local Progress &amp; JSON Backup</h3>
+      <p id="backupSummary" class="help-note">All logs stay on this device. No account, no upload.</p>
+      <div class="backup-actions">
+        <button id="exportJsonBtn" class="btn-secondary" type="button">Export JSON</button>
+        <button id="importJsonBtn" class="btn-secondary" type="button">Import JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+        <button id="clearHistoryBtn" class="btn-ghost danger-text" type="button">Clear history</button>
+      </div>
+    </section>
+
+    <section class="help-section" aria-labelledby="howToHeading">
+      <h3 id="howToHeading">How to use</h3>
+      <p id="howToP1"></p>
+      <p id="howToP2"></p>
+      <p id="howToP3"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">See other apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=stretch-flow&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add. Turn on Open as Web App if shown.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。若有「打開為網頁 App」請開啟。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+// Bilingual Stretch Flow domain copy (v001 Beta). Other 16 locales gracefully fall back to English.
+const appCopy = {
+  en: {
+    appTitle: 'Stretch Flow',
+    metaDesc: 'Stretch Flow — four guided stretch routines (Morning, Desk, Post-Run, Bedtime) with left/right switch chimes and joint-relief timers. Free, offline, zero ads.',
+    routinesLabel: 'Stretch routines',
+    routines: {
+      morning: 'Morning',
+      desk: 'Desk',
+      postRun: 'Post-Run',
+      bedtime: 'Bedtime'
+    },
+    phaseReady: 'Ready',
+    phaseLeft: 'Left side',
+    phaseRight: 'Right side',
+    phaseBoth: 'Both sides',
+    phaseSwitch: 'Switch sides',
+    phaseRest: 'Next pose',
+    phasePaused: 'Paused',
+    breathIn: 'Inhale slowly…',
+    breathOut: 'Exhale & soften…',
+    breathReady: 'Press Start to begin',
+    breathPaused: 'Paused — breathe gently',
+    breathSwitch: 'Switch to your right side',
+    breathRest: 'Relax & prepare for the next pose',
+    nextLabel: 'Next',
+    nextSwitch: 'Right side',
+    nextFinish: 'Finish session',
+    start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
+    prevAria: 'Previous stretch',
+    nextAria: 'Next stretch',
+    resetAria: 'Reset routine',
+    soundAria: 'Sound cues',
+    queueTitle: 'Routine Steps',
+    sideLR: 'L / R',
+    sideBoth: 'Both',
+    unitEach: 'each',
+    unitMin: 'min',
+    unitDay: 'd',
+    todayLabel: 'Today',
+    streakLabel: 'Streak',
+    sessionsLabel: 'Sessions',
+    completeTitle: 'Session Complete',
+    completeSub: 'Well done — your joints thank you.',
+    statTime: 'Time',
+    statPoses: 'Stretches',
+    repeatBtn: 'Repeat routine',
+    shareSummaryBtn: 'Share summary',
+    shareBtn: 'Share',
+    shareTitle: 'Stretch Flow',
+    shareText: 'Stretch Flow — 4 guided offline stretch routines (Morning, Desk, Post-Run, Bedtime) with L/R switch chimes. Zero ads, zero login.',
+    shareSummaryText: (routine, mins) => `Just completed the ${routine} routine (${mins} min) with Stretch Flow — offline, zero ads, calm L/R chimes.`,
+    shareCopied: 'Share text copied to clipboard.',
+    shareFailed: 'Could not copy automatically. Select the URL manually.',
+    resetDone: 'Routine reset.',
+    undo: 'Undo',
+    audioNotice: 'Tip: Keep the screen awake for audio cues; Silent Mode may mute chimes.',
+    prefsHeading: 'Timer & Audio',
+    transitionLabel: 'Side-switch & rest pause',
+    paceLabel: 'Hold duration scale',
+    prefSoundLabel: 'Chime cues',
+    soundOn: 'On',
+    soundOff: 'Off',
+    testSound: 'Test chime',
+    soundPlayed: 'Sample switch chime played.',
+    backupHeading: 'Local Progress & JSON Backup',
+    backupSummary: (count, mins, streak) => `Saved locally: ${count} sessions · ${mins} min · ${streak}-day streak. No account, no upload.`,
+    exportJson: 'Export JSON',
+    importJson: 'Import JSON',
+    clearHistory: 'Clear history',
+    exported: 'Backup JSON downloaded.',
+    imported: n => `Imported ${n} session records.`,
+    importInvalid: 'Invalid backup file. Expected Stretch Flow JSON.',
+    historyCleared: 'Session history cleared.',
+    howToHeading: 'How to use',
+    howToP1: '<strong>Pick a routine</strong> at the top — Morning, Desk, Post-Run, or Bedtime — and press <strong>Start</strong> to begin immediately.',
+    howToP2: '<strong>Follow the chimes</strong> with your eyes closed: a soft single chime starts each pose, a warm rising double chime signals <strong>Switch sides</strong>, and a gentle chord finishes the session.',
+    howToP3: '<strong>Keep it offline & backed up</strong>: add this page to your Home Screen, save the offline HTML, or export your local session log as <strong>JSON</strong> anytime.',
+    otherApps: 'See other apps by TaiOne ↗',
+    otherAppsAria: 'See other apps by TaiOne (opens in a new tab)',
+    audioHelpNote: 'On phones, locking the screen, switching apps, or enabling Silent Mode may mute Web Audio chimes. This app requests Screen Wake Lock while running when supported.',
+    errorText: 'Something unexpected happened.',
+    errorReload: 'Reload',
+    errorReset: 'Reset settings',
+    poseDiagram: 'Stretch pose diagram',
+    poses: {
+      neckTilt: { name: 'Neck Tilt', target: 'Side neck & upper trap', cue: 'Gently lower one ear toward the shoulder. Keep the opposite shoulder soft and heavy.' },
+      shoulderRoll: { name: 'Shoulder Rolls', target: 'Shoulders & upper back', cue: 'Lift shoulders slowly up, back, and down in smooth circles to release desk tension.' },
+      sideBend: { name: 'Standing Side Bend', target: 'Obliques & lats', cue: 'Reach one arm overhead and arc softly to the opposite side while rooting both feet.' },
+      chestOpen: { name: 'Chest Opener', target: 'Pectorals & front shoulders', cue: 'Clasp hands behind your back or open elbows wide. Breathe smoothly into your collarbone.' },
+      catCow: { name: 'Cat-Cow Flow', target: 'Full spine mobility', cue: 'Inhale to lift your chest and tailbone; exhale to round the spine and tuck the chin.' },
+      ragdoll: { name: 'Ragdoll Fold', target: 'Lower back & hamstrings', cue: 'Soften your knees, hinge from the hips, and let your head and arms hang heavy.' },
+      chinTuck: { name: 'Chin Tuck & Glide', target: 'Deep neck flexors', cue: 'Draw your chin gently straight back as if lengthening the back of your neck.' },
+      levatorNeck: { name: 'Diagonal Neck Release', target: 'Levator scapulae', cue: 'Look slightly toward one armpit and rest the same hand lightly on the back of your head.' },
+      wristFlex: { name: 'Wrist & Forearm', target: 'Forearm flexors', cue: 'Extend one arm forward, palm up, and gently draw fingers back without locking the elbow.' },
+      seatedTwist: { name: 'Seated Spinal Twist', target: 'Thoracic spine', cue: 'Sit tall, inhale to lengthen, and exhale to rotate gently toward the back of the chair.' },
+      seatedFig4: { name: 'Seated Figure-4', target: 'Outer hip & glute', cue: 'Rest one ankle across the opposite knee. Keep a long spine and hinge gently forward.' },
+      overheadReach: { name: 'Overhead Reach', target: 'Spine & shoulders', cue: 'Interlace fingers, press palms upward, and lengthen evenly through both sides of your waist.' },
+      calfWall: { name: 'Calf Wall Stretch', target: 'Gastrocnemius & Achilles', cue: 'Step one foot back with the heel pressed down and knee straight. Lean gently into support.' },
+      quadPull: { name: 'Standing Quad Pull', target: 'Quadriceps & hip front', cue: 'Draw one heel toward your glute while keeping knees close together and torso tall.' },
+      hipFlexor: { name: 'Kneeling Hip Flexor', target: 'Psoas & front hip', cue: 'Tuck your tailbone slightly and shift hips forward softly until the front hip opens.' },
+      hamstringFold: { name: 'Hamstring Fold', target: 'Back of thigh', cue: 'Extend one leg with toes flexed up. Hinge forward from the hips with a flat back.' },
+      pigeon: { name: 'Glute Pigeon Pose', target: 'Deep glute & hip', cue: 'Bring one shin across in front, relax the back leg long, and soften your chest forward.' },
+      childPose: { name: 'Child’s Pose', target: 'Lower back & hips', cue: 'Sink hips toward heels, walk hands forward, and breathe steadily into your lower ribs.' },
+      threadNeedle: { name: 'Thread the Needle', target: 'Upper back & rear shoulder', cue: 'Slide one arm underneath your torso until shoulder and temple rest comfortably on the floor.' },
+      reclinedTwist: { name: 'Reclined Twist', target: 'Lumbar spine & waist', cue: 'Let bent knees drift to one side while keeping both shoulders relaxed toward the mat.' },
+      happyBaby: { name: 'Happy Baby', target: 'Inner hips & lower back', cue: 'Hold outer feet or calves, draw knees gently toward the sides, and let your sacrum settle.' },
+      butterfly: { name: 'Butterfly Fold', target: 'Inner thighs & groin', cue: 'Bring soles of your feet together, let knees fall open, and hinge gently forward on exhale.' },
+      legsWall: { name: 'Legs Up the Wall', target: 'Lower legs & circulation', cue: 'Rest legs softly upward against a wall. Place hands on your belly and slow your breathing.' }
+    }
+  },
+  'zh-TW': {
+    appTitle: '伸展拉筋引導',
+    metaDesc: '伸展拉筋引導 — 晨間、辦公、跑後、睡前 4 套伸展流程，內建左右換邊提示音與關節放鬆計時。免費、離線、零廣告。',
+    routinesLabel: '伸展流程',
+    routines: {
+      morning: '晨間',
+      desk: '辦公',
+      postRun: '跑後',
+      bedtime: '睡前'
+    },
+    phaseReady: '準備開始',
+    phaseLeft: '左側伸展',
+    phaseRight: '右側伸展',
+    phaseBoth: '雙側進行',
+    phaseSwitch: '準備換邊',
+    phaseRest: '下一個動作',
+    phasePaused: '已暫停',
+    breathIn: '慢慢吸氣…',
+    breathOut: '吐氣放鬆…',
+    breathReady: '按下「開始」立刻引導',
+    breathPaused: '已暫停 — 保持輕柔呼吸',
+    breathSwitch: '請輕柔換到右側',
+    breathRest: '放鬆呼吸，準備下一個動作',
+    nextLabel: '接著',
+    nextSwitch: '換右側',
+    nextFinish: '完成整套流程',
+    start: '開始',
+    pause: '暫停',
+    resume: '繼續',
+    prevAria: '上一個動作',
+    nextAria: '下一個動作',
+    resetAria: '重設本套流程',
+    soundAria: '提示音開關',
+    queueTitle: '流程步驟',
+    sideLR: '左右各一',
+    sideBoth: '雙側',
+    unitEach: '單側',
+    unitMin: '分',
+    unitDay: '天',
+    todayLabel: '今日',
+    streakLabel: '連續',
+    sessionsLabel: '累計',
+    completeTitle: '完成本套伸展',
+    completeSub: '辛苦了，關節與筋膜會謝謝你。',
+    statTime: '時長',
+    statPoses: '動作數',
+    repeatBtn: '再做一次',
+    shareSummaryBtn: '分享成果',
+    shareBtn: '分享',
+    shareTitle: '伸展拉筋引導 Stretch Flow',
+    shareText: '伸展拉筋引導 Stretch Flow — 晨間／辦公／跑後／睡前 4 套伸展，內建左右換邊提示音，免登入、離線可用、零廣告。',
+    shareSummaryText: (routine, mins) => `剛用「伸展拉筋引導」完成 ${routine}伸展（約 ${mins} 分鐘）— 離線免登入、零廣告、左右換邊柔音引導。`,
+    shareCopied: '已複製分享內容。',
+    shareFailed: '無法自動複製，請手動選取網址。',
+    resetDone: '已重設目前流程進度。',
+    undo: '復原',
+    audioNotice: '提醒：手機鎖屏或開啟靜音鍵可能會讓提示音無聲。',
+    prefsHeading: '計時與提示音',
+    transitionLabel: '換邊與動作間隔',
+    paceLabel: '停留秒數倍率',
+    prefSoundLabel: '提示音',
+    soundOn: '開啟',
+    soundOff: '靜音',
+    testSound: '試聽提示音',
+    soundPlayed: '已播放換邊示範提示音。',
+    backupHeading: '本機紀錄與 JSON 備份',
+    backupSummary: (count, mins, streak) => `僅存於本機：已完成 ${count} 次 · 累計 ${mins} 分鐘 · 連續 ${streak} 天。零上傳、免帳號。`,
+    exportJson: '匯出 JSON',
+    importJson: '匯入 JSON',
+    clearHistory: '清除紀錄',
+    exported: '已下載 JSON 備份檔。',
+    imported: n => `已匯入 ${n} 筆伸展紀錄。`,
+    importInvalid: '備份檔格式不正確，請選擇 Stretch Flow 的 JSON 檔。',
+    historyCleared: '已清除本機伸展紀錄。',
+    howToHeading: '使用方式',
+    howToP1: '<strong>挑選情境</strong>：在上方切換晨間、辦公、跑後或睡前流程，點擊<strong>開始</strong>就能立刻跟著做。',
+    howToP2: '<strong>閉眼聽提示音</strong>：柔和單音代表動作開始，上揚雙音提醒<strong>左右換邊</strong>，三音和弦代表整套完成。',
+    howToP3: '<strong>離線與備份</strong>：可加入主畫面、下載單檔離線 HTML，並隨時將本機練習紀錄匯出成 <strong>JSON</strong> 備份。',
+    otherApps: '查看 TaiOne 的其他應用程式 ↗',
+    otherAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）',
+    audioHelpNote: '手機鎖屏、切換 App 或開啟靜音模式時，瀏覽器提示音可能受系統限制而無聲。計時進行時若系統支援，將自動嘗試保持螢幕常亮。',
+    errorText: '發生非預期錯誤。',
+    errorReload: '重新載入',
+    errorReset: '重設設定',
+    poseDiagram: '伸展動作示意圖',
+    poses: {
+      neckTilt: { name: '頸側伸展', target: '頸側與上斜方肌', cue: '將單側耳朵輕輕倒向肩膀，另一側肩膀自然沉低不聳肩。' },
+      shoulderRoll: { name: '雙肩畫圈', target: '肩關節與上背', cue: '吸氣向上、吐氣往後向下慢轉畫圓，釋放久坐緊繃感。' },
+      sideBend: { name: '站姿側腰延伸', target: '側腰與闊背肌', cue: '單臂上舉延伸，骨盆穩定不歪斜，向對側拉開肋骨間隙。' },
+      chestOpen: { name: '開胸擴背', target: '胸大肌與前肩', cue: '雙手背後交握或手肘微開，吐氣時把鎖骨溫柔向前打開。' },
+      catCow: { name: '貓牛式流動', target: '全段脊柱活動度', cue: '吸氣抬頭塌腰延展胸口，吐氣拱背收下巴放鬆頸背。' },
+      ragdoll: { name: '站姿前彎放鬆', target: '下背與大腿後側', cue: '微屈雙膝，從髖部摺疊前彎，讓頭頸與手臂自然垂墜。' },
+      chinTuck: { name: '收下巴舒頸', target: '深層頸屈肌', cue: '下巴水平輕向後收，想像後頸微微拉長，維持 2～3 秒再放鬆。' },
+      levatorNeck: { name: '斜向肩頸伸展', target: '提肩胛肌', cue: '視線斜看單側腋下，同側手輕搭後腦勺施以極輕重量。' },
+      wristFlex: { name: '手腕前臂伸展', target: '前臂屈肌群', cue: '單手向前伸直掌心朝上，另一手輕拉手指，手肘保持微鬆。' },
+      seatedTwist: { name: '坐姿脊柱轉體', target: '胸椎旋轉活動度', cue: '坐直拉長脊椎，吐氣順勢轉向椅背，肩膀保持下沉。' },
+      seatedFig4: { name: '坐姿 4 字伸臀', target: '外臀與梨狀肌', cue: '一腳腳踝跨在對側膝蓋上，背部打直，從髖部微幅前傾。' },
+      overheadReach: { name: '雙手舉高延展', target: '脊柱與肩帶', cue: '十指交扣掌心朝天，隨吸氣把兩側腰身均勻向上拔高。' },
+      calfWall: { name: '小腿推牆伸展', target: '腓腸肌與阿基里斯腱', cue: '後腳踩直腳跟貼地，前膝微彎，身體輕輕朝牆面靠近。' },
+      quadPull: { name: '站姿股四頭肌', target: '大腿前側與髖前', cue: '單手輕扶穩物，另一手把腳跟帶向臀部，雙膝盡量靠近。' },
+      hipFlexor: { name: '弓箭步屈髖肌', target: '髂腰肌與前髖', cue: '後膝落地，骨盆微捲後傾再柔向前推，感受前髖溫和打開。' },
+      hamstringFold: { name: '大腿後側伸展', target: '膕繩肌群', cue: '前腿伸直腳尖回勾，脊椎打直由髖部前傾，避免拱背。' },
+      pigeon: { name: '鴿式臀部放鬆', target: '深層臀肌與髖關節', cue: '前小腿橫放身前、後腿向後拉長，隨吐氣讓胸口緩緩放鬆下沉。' },
+      childPose: { name: '嬰兒式下背舒展', target: '下背與髖部', cue: '臀部坐向腳跟，雙手向前爬遠，把呼吸帶進下背與兩側肋骨。' },
+      threadNeedle: { name: '穿針引線舒肩', target: '上背與後肩三角肌', cue: '單臂穿過胸口下方，肩膀與太陽穴輕貼墊面，保持呼吸緩慢。' },
+      reclinedTwist: { name: '仰臥脊柱扭轉', target: '腰椎與側腰', cue: '雙膝彎曲輕倒向一側，雙肩盡量貼平地面，釋放下背壓力。' },
+      happyBaby: { name: '快樂嬰兒式', target: '內收肌與薦骨', cue: '雙手抓腳掌外側或小腿，膝蓋分開輕引向身體兩側。' },
+      butterfly: { name: '蝴蝶式開髖', target: '大腿內側與骨盆', cue: '腳掌相對、雙膝自然外展，背部拉長後隨吐氣微幅前傾。' },
+      legsWall: { name: '靠牆抬腿減壓', target: '下肢循環與放鬆', cue: '雙腿輕靠牆面垂直上抬，雙手放腹部，放慢呼吸節奏準備入睡。' }
+    }
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+function getAppCopy(lang) {
+  return appCopy[lang] || appCopy.en;
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, appCopy, matchLanguage, detectLanguage, getAppCopy };
+</script>
+<script>
+'use strict';
+
+// Four curated stretch routines and minimal architectural SVG pose diagrams.
+// Zero external images, zero cartoon icons, zero href/src attributes.
+const ROUTINES = [
+  {
+    id: 'morning',
+    poses: [
+      { id: 'neckTilt', duration: 25, bilateral: false },
+      { id: 'shoulderRoll', duration: 30, bilateral: true },
+      { id: 'sideBend', duration: 25, bilateral: false },
+      { id: 'chestOpen', duration: 30, bilateral: true },
+      { id: 'catCow', duration: 40, bilateral: true },
+      { id: 'ragdoll', duration: 35, bilateral: true }
+    ]
+  },
+  {
+    id: 'desk',
+    poses: [
+      { id: 'chinTuck', duration: 30, bilateral: true },
+      { id: 'levatorNeck', duration: 25, bilateral: false },
+      { id: 'wristFlex', duration: 20, bilateral: false },
+      { id: 'seatedTwist', duration: 25, bilateral: false },
+      { id: 'seatedFig4', duration: 30, bilateral: false },
+      { id: 'overheadReach', duration: 30, bilateral: true }
+    ]
+  },
+  {
+    id: 'postRun',
+    poses: [
+      { id: 'calfWall', duration: 30, bilateral: false },
+      { id: 'quadPull', duration: 30, bilateral: false },
+      { id: 'hipFlexor', duration: 30, bilateral: false },
+      { id: 'hamstringFold', duration: 30, bilateral: false },
+      { id: 'pigeon', duration: 35, bilateral: false },
+      { id: 'childPose', duration: 40, bilateral: true }
+    ]
+  },
+  {
+    id: 'bedtime',
+    poses: [
+      { id: 'childPose', duration: 45, bilateral: true },
+      { id: 'threadNeedle', duration: 30, bilateral: false },
+      { id: 'reclinedTwist', duration: 35, bilateral: false },
+      { id: 'happyBaby', duration: 40, bilateral: true },
+      { id: 'butterfly', duration: 40, bilateral: true },
+      { id: 'legsWall', duration: 60, bilateral: true }
+    ]
+  }
+];
+
+// Each entry returns clean SVG markup inside viewBox="0 0 140 140".
+// Ground line sits around y=116. Right side mirrors unilateral diagrams via CSS scaleX(-1).
+const POSE_SVGS = {
+  neckTilt: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M70 84L57 116M70 84L83 116"/>
+    <path class="pose-body" d="M70 84V56"/>
+    <path class="pose-limb-soft" d="M70 60L53 79"/>
+    <path class="pose-limb-soft" d="M70 60L84 44L66 36"/>
+    <circle class="pose-head" cx="62" cy="40" r="8.5"/>
+    <circle class="pose-joint" cx="72" cy="51" r="6"/>
+    <path class="pose-arrow" d="M78 30C69 22 54 24 47 34"/>`,
+
+  shoulderRoll: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M70 82L57 116M70 82L83 116"/>
+    <path class="pose-body" d="M70 82V52M48 56H92"/>
+    <path class="pose-limb-soft" d="M48 56L44 82M92 56L96 82"/>
+    <circle class="pose-head" cx="70" cy="36" r="8.5"/>
+    <circle class="pose-joint" cx="48" cy="56" r="6"/>
+    <circle class="pose-joint" cx="92" cy="56" r="6"/>
+    <path class="pose-arrow" d="M36 46A14 14 0 1 1 36 66M104 66A14 14 0 1 1 104 46"/>`,
+
+  sideBend: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M64 116L68 82L80 116"/>
+    <path class="pose-body" d="M68 82Q62 62 49 46"/>
+    <path class="pose-limb-soft" d="M61 62L78 78"/>
+    <path class="pose-limb-soft" d="M56 54Q42 36 33 26"/>
+    <circle class="pose-head" cx="43" cy="40" r="8"/>
+    <circle class="pose-joint" cx="72" cy="64" r="6.5"/>
+    <path class="pose-arrow" d="M84 42Q74 26 52 20"/>`,
+
+  chestOpen: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M68 84L57 116M68 84L79 116"/>
+    <path class="pose-body" d="M68 84Q75 64 72 48"/>
+    <path class="pose-limb-soft" d="M70 57L46 66L39 81"/>
+    <path class="pose-limb-soft" d="M70 57L96 54"/>
+    <circle class="pose-head" cx="73" cy="36" r="8.2"/>
+    <circle class="pose-joint" cx="76" cy="58" r="7"/>
+    <path class="pose-arrow" d="M90 36L106 44"/>`,
+
+  catCow: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-limb-soft" d="M40 116L44 82"/>
+    <path class="pose-limb-soft" d="M96 116L94 82"/>
+    <path class="pose-body" d="M44 82Q70 54 94 82"/>
+    <circle class="pose-head" cx="105" cy="76" r="8"/>
+    <circle class="pose-joint" cx="69" cy="69" r="7"/>
+    <path class="pose-arrow" d="M69 52V38M63 44L69 38L75 44"/>`,
+
+  ragdoll: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M58 116L62 66"/>
+    <path class="pose-limb-soft" d="M68 116L70 66"/>
+    <path class="pose-body" d="M62 66Q84 58 88 86"/>
+    <path class="pose-limb-soft" d="M84 74L79 102"/>
+    <circle class="pose-head" cx="89" cy="95" r="8"/>
+    <circle class="pose-joint" cx="66" cy="64" r="6.5"/>
+    <path class="pose-arrow" d="M100 72V96"/>`,
+
+  chinTuck: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-prop" d="M42 94H74V116"/>
+    <path class="pose-body" d="M58 92H84L88 116"/>
+    <path class="pose-body" d="M58 92V56"/>
+    <path class="pose-limb-soft" d="M58 66L78 82"/>
+    <circle class="pose-head" cx="58" cy="39" r="8.5"/>
+    <circle class="pose-joint" cx="58" cy="51" r="5.5"/>
+    <path class="pose-arrow" d="M80 39H68M72 35L68 39L72 43"/>`,
+
+  levatorNeck: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-prop" d="M48 92H86V116"/>
+    <path class="pose-body" d="M68 90H92L94 116"/>
+    <path class="pose-body" d="M68 90V58"/>
+    <path class="pose-limb-soft" d="M68 62L82 40L64 38"/>
+    <path class="pose-limb-soft" d="M68 62L50 86"/>
+    <circle class="pose-head" cx="60" cy="43" r="8.2"/>
+    <circle class="pose-joint" cx="76" cy="58" r="6.5"/>
+    <path class="pose-arrow" d="M52 34L44 48"/>`,
+
+  wristFlex: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M36 92V56"/>
+    <path class="pose-body" d="M36 62H88"/>
+    <path class="pose-limb-soft" d="M88 62L92 84"/>
+    <path class="pose-limb-soft" d="M56 76L88 76"/>
+    <circle class="pose-head" cx="36" cy="40" r="8"/>
+    <circle class="pose-joint" cx="88" cy="62" r="7"/>
+    <path class="pose-arrow" d="M104 66Q106 80 96 89"/>`,
+
+  seatedTwist: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-prop" d="M44 90H86V116"/>
+    <path class="pose-body" d="M66 90H92L94 116"/>
+    <path class="pose-body" d="M66 90L62 56"/>
+    <path class="pose-limb-soft" d="M63 62L88 68"/>
+    <path class="pose-limb-soft" d="M63 62L44 76"/>
+    <circle class="pose-head" cx="60" cy="40" r="8.2"/>
+    <circle class="pose-joint" cx="64" cy="74" r="6.5"/>
+    <path class="pose-arrow" d="M42 52Q66 44 88 52"/>`,
+
+  seatedFig4: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-prop" d="M36 88H76V116"/>
+    <path class="pose-body" d="M56 88H84L86 116"/>
+    <path class="pose-limb-soft" d="M56 88L78 72L86 86"/>
+    <path class="pose-body" d="M56 88Q64 62 72 48"/>
+    <circle class="pose-head" cx="76" cy="36" r="8"/>
+    <circle class="pose-joint" cx="64" cy="84" r="7"/>
+    <path class="pose-arrow" d="M84 44L98 54"/>`,
+
+  overheadReach: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M70 84L58 116M70 84L82 116"/>
+    <path class="pose-body" d="M70 84V52"/>
+    <path class="pose-limb-soft" d="M70 56L58 22M70 56L82 22"/>
+    <circle class="pose-head" cx="70" cy="40" r="8"/>
+    <circle class="pose-joint" cx="70" cy="56" r="6"/>
+    <path class="pose-arrow" d="M70 30V14M64 20L70 14L76 20"/>`,
+
+  calfWall: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <line class="pose-prop" x1="104" y1="24" x2="104" y2="116"/>
+    <path class="pose-body" d="M40 116L68 78L88 116"/>
+    <path class="pose-body" d="M68 78L84 48"/>
+    <path class="pose-limb-soft" d="M82 54L103 52"/>
+    <circle class="pose-head" cx="88" cy="34" r="8"/>
+    <circle class="pose-joint" cx="49" cy="103" r="7"/>
+    <path class="pose-arrow" d="M56 106L34 106"/>`,
+
+  quadPull: `
+    <line class="mat-line" x1="22" y1="116" x2="118" y2="116"/>
+    <path class="pose-body" d="M66 116V78"/>
+    <path class="pose-limb-soft" d="M66 78L52 96L42 74"/>
+    <path class="pose-body" d="M66 78V48"/>
+    <path class="pose-limb-soft" d="M66 56L42 74"/>
+    <circle class="pose-head" cx="67" cy="34" r="8"/>
+    <circle class="pose-joint" cx="58" cy="88" r="6.5"/>
+    <path class="pose-arrow" d="M36 90L32 72"/>`,
+
+  hipFlexor: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M34 114L62 114L64 82"/>
+    <path class="pose-limb-soft" d="M64 82L96 86L98 116"/>
+    <path class="pose-body" d="M64 82V50"/>
+    <path class="pose-limb-soft" d="M64 56L84 30"/>
+    <circle class="pose-head" cx="65" cy="36" r="8"/>
+    <circle class="pose-joint" cx="64" cy="86" r="7"/>
+    <path class="pose-arrow" d="M74 96L92 96"/>`,
+
+  hamstringFold: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M34 114L104 114"/>
+    <path class="pose-body" d="M38 114L72 68"/>
+    <path class="pose-limb-soft" d="M68 74L100 108"/>
+    <circle class="pose-head" cx="80" cy="59" r="8"/>
+    <circle class="pose-joint" cx="70" cy="112" r="7"/>
+    <path class="pose-arrow" d="M84 82L98 96"/>`,
+
+  pigeon: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M26 114H74"/>
+    <path class="pose-limb-soft" d="M72 114Q92 96 106 112"/>
+    <path class="pose-body" d="M68 110Q72 78 96 76"/>
+    <path class="pose-limb-soft" d="M88 80L116 108"/>
+    <circle class="pose-head" cx="104" cy="70" r="7.8"/>
+    <circle class="pose-joint" cx="70" cy="108" r="7"/>
+    <path class="pose-arrow" d="M98 86L108 98"/>`,
+
+  childPose: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M28 114H56"/>
+    <path class="pose-body" d="M34 112Q46 80 86 98"/>
+    <path class="pose-limb-soft" d="M86 98L116 112"/>
+    <circle class="pose-head" cx="88" cy="106" r="7.6"/>
+    <circle class="pose-joint" cx="56" cy="96" r="6.5"/>
+    <path class="pose-arrow" d="M98 94L116 100"/>`,
+
+  threadNeedle: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M34 116L42 84L88 104"/>
+    <path class="pose-limb-soft" d="M88 104L58 114"/>
+    <path class="pose-limb-soft" d="M88 104L112 72"/>
+    <circle class="pose-head" cx="96" cy="109" r="7.5"/>
+    <circle class="pose-joint" cx="88" cy="102" r="6.5"/>
+    <path class="pose-arrow" d="M72 110L48 112"/>`,
+
+  reclinedTwist: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M36 108H74"/>
+    <path class="pose-body" d="M74 108L98 84L110 112"/>
+    <path class="pose-limb-soft" d="M46 108L30 92"/>
+    <circle class="pose-head" cx="26" cy="106" r="7.6"/>
+    <circle class="pose-joint" cx="74" cy="104" r="6.5"/>
+    <path class="pose-arrow" d="M88 76Q102 82 108 98"/>`,
+
+  happyBaby: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M38 110H88"/>
+    <path class="pose-body" d="M88 110L100 76L76 58"/>
+    <path class="pose-limb-soft" d="M52 110L76 58"/>
+    <circle class="pose-head" cx="28" cy="104" r="7.8"/>
+    <circle class="pose-joint" cx="88" cy="106" r="6.5"/>
+    <path class="pose-arrow" d="M84 48L84 64"/>`,
+
+  butterfly: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <path class="pose-body" d="M42 114L62 104L74 114"/>
+    <path class="pose-limb-soft" d="M42 114Q70 100 96 114"/>
+    <path class="pose-body" d="M42 114Q62 72 86 78"/>
+    <circle class="pose-head" cx="94" cy="76" r="7.8"/>
+    <circle class="pose-joint" cx="62" cy="108" r="6.5"/>
+    <path class="pose-arrow" d="M78 62L92 70"/>`,
+
+  legsWall: `
+    <line class="mat-line" x1="18" y1="116" x2="122" y2="116"/>
+    <line class="pose-prop" x1="94" y1="22" x2="94" y2="116"/>
+    <path class="pose-body" d="M38 112H86"/>
+    <path class="pose-body" d="M86 112V34"/>
+    <path class="pose-limb-soft" d="M48 112L36 96"/>
+    <circle class="pose-head" cx="28" cy="108" r="7.6"/>
+    <circle class="pose-joint" cx="86" cy="106" r="6.5"/>
+    <path class="pose-arrow" d="M76 58V38"/>`
+};
+
+if (typeof module !== 'undefined') module.exports = { ROUTINES, POSE_SVGS };
+</script>
+<script>
+'use strict';
+
+// Stretch Flow v001 Beta — pure offline static guided stretching timer.
+// Zero uploads, zero external dependencies, strict storage isolation.
+
+const STORE_KEY = 'stretch-flow:v1';
+const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // r=98
+
+const DEFAULT_PREFS = {
+  schemaVersion: 1,
+  lang: null,
+  routine: 'morning',
+  sound: true,
+  transitionSec: 5,
+  pace: 1,
+  history: []
+};
+
+let prefs = loadPrefs();
+let currentLang = resolveLanguage();
+let segments = [];
+let segIndex = 0;
+let remainingMs = 0;
+let segDurationMs = 1000;
+let isRunning = false;
+let hasStarted = false;
+let isComplete = false;
+let lastTickAt = 0;
+let rafId = 0;
+let lastShownSec = -1;
+let lastBreathPhase = -1;
+let sessionElapsedSec = 0;
+let wakeLock = null;
+let audioCtx = null;
+let toastTimer = 0;
+let undoHandler = null;
+let lastResetSnapshot = null;
+let lastHistorySnapshot = null;
+
+function safeGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function safeRemove(key) {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeHistoryEntry(item) {
+  if (!item || typeof item !== 'object') return null;
+  const date = typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : null;
+  const routine = ROUTINES.some(r => r.id === item.routine) ? item.routine : null;
+  const seconds = Number(item.seconds);
+  const poses = Number(item.poses);
+  const ts = Number(item.ts);
+  if (!date || !routine || !Number.isFinite(seconds) || seconds <= 0 || seconds > 86400) return null;
+  if (!Number.isFinite(poses) || poses <= 0 || poses > 100) return null;
+  return {
+    date,
+    routine,
+    seconds: Math.round(seconds),
+    poses: Math.round(poses),
+    ts: Number.isFinite(ts) && ts > 0 ? Math.round(ts) : Date.now()
+  };
+}
+
+function loadPrefs() {
+  const raw = safeGet(STORE_KEY);
+  if (!raw) return { ...DEFAULT_PREFS, history: [] };
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_PREFS, history: [] };
+    const routine = ROUTINES.some(r => r.id === parsed.routine) ? parsed.routine : 'morning';
+    const transitionSec = [0, 5, 10].includes(Number(parsed.transitionSec)) ? Number(parsed.transitionSec) : 5;
+    const pace = [0.75, 1, 1.5].includes(Number(parsed.pace)) ? Number(parsed.pace) : 1;
+    const lang = typeof parsed.lang === 'string' && Object.hasOwn(messages, parsed.lang) ? parsed.lang : null;
+    const history = Array.isArray(parsed.history)
+      ? parsed.history.map(normalizeHistoryEntry).filter(Boolean).slice(-500)
+      : [];
+    return {
+      schemaVersion: 1,
+      lang,
+      routine,
+      sound: parsed.sound !== false,
+      transitionSec,
+      pace,
+      history
+    };
+  } catch {
+    return { ...DEFAULT_PREFS, history: [] };
+  }
+}
+
+function savePrefs() {
+  safeSet(STORE_KEY, JSON.stringify(prefs));
+}
+
+function resolveLanguage() {
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    const urlLang = q ? matchLanguage(q) : null;
+    if (urlLang) return urlLang;
+  } catch { /* ignore invalid search string */ }
+  if (prefs.lang && Object.hasOwn(messages, prefs.lang)) return prefs.lang;
+  return detectLanguage(navigator.languages, navigator.language);
+}
+
+function isSessionActive() {
+  return isRunning || (hasStarted && !isComplete);
+}
+
+function localDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+}
+
+function formatShortTime(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return m + ':' + String(rem).padStart(2, '0');
+}
+
+function scaledHoldSec(baseSec) {
+  return Math.max(5, Math.round((baseSec * prefs.pace) / 5) * 5);
+}
+
+function getRoutine(id) {
+  return ROUTINES.find(r => r.id === id) || ROUTINES[0];
+}
+
+function buildSegments(routine) {
+  const list = [];
+  const gap = prefs.transitionSec;
+  routine.poses.forEach((pose, idx) => {
+    const hold = scaledHoldSec(pose.duration);
+    if (pose.bilateral) {
+      list.push({ type: 'hold', side: 'both', poseIndex: idx, poseId: pose.id, duration: hold });
+    } else {
+      list.push({ type: 'hold', side: 'left', poseIndex: idx, poseId: pose.id, duration: hold });
+      if (gap > 0) {
+        list.push({ type: 'switch', side: 'switch', poseIndex: idx, poseId: pose.id, duration: gap });
+      }
+      list.push({ type: 'hold', side: 'right', poseIndex: idx, poseId: pose.id, duration: hold });
+    }
+    if (idx < routine.poses.length - 1 && gap > 0) {
+      const nextPose = routine.poses[idx + 1];
+      list.push({ type: 'rest', side: 'rest', poseIndex: idx + 1, poseId: nextPose.id, duration: gap });
+    }
+  });
+  return list;
+}
+
+function routineTotalSec(routine) {
+  return buildSegments(routine).reduce((sum, seg) => sum + seg.duration, 0);
+}
+
+// ---------- Web Audio API Chimes ----------
+function ensureAudio() {
+  if (!prefs.sound) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      audioCtx = new Ctx();
+    } catch {
+      return null;
+    }
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTone(freq, startOffset, duration, volume = 0.14, type = 'sine') {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  } catch { /* ignore blocked audio */ }
+}
+
+function playCue(kind) {
+  if (!prefs.sound) return;
+  if (kind === 'start') {
+    playTone(523.25, 0, 0.9, 0.12);
+    playTone(1046.5, 0.01, 0.55, 0.04);
+  } else if (kind === 'switch') {
+    playTone(440, 0, 0.42, 0.13);
+    playTone(587.33, 0.18, 0.72, 0.13);
+  } else if (kind === 'tick') {
+    playTone(659.25, 0, 0.11, 0.045);
+  } else if (kind === 'complete') {
+    playTone(523.25, 0, 1.15, 0.1);
+    playTone(659.25, 0.16, 1.25, 0.1);
+    playTone(783.99, 0.34, 1.6, 0.12);
+  }
+}
+
+// ---------- Wake Lock ----------
+async function syncWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+  try {
+    if (isRunning && document.visibilityState === 'visible') {
+      if (!wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; }, { once: true });
+      }
+    } else if (wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch {
+    wakeLock = null;
+  }
+}
+
+// ---------- Top-layer Toast + Undo (R098/R099) ----------
+function showToast(text, undoFn = null, durationMs = 1900) {
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const toastUndo = document.getElementById('toastUndo');
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = text;
+  undoHandler = undoFn;
+  if (toastUndo) {
+    toastUndo.hidden = !undoFn;
+    toastUndo.textContent = getAppCopy(currentLang).undo;
+  }
+  try {
+    if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+      toast.showPopover();
+    }
+  } catch { /* fallback class below */ }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, undoFn ? 4500 : durationMs);
+}
+
+function hideToast() {
+  const toast = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  if (!toast) return;
+  toast.classList.remove('show');
+  try {
+    if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+      toast.hidePopover();
+    }
+  } catch { /* ignore */ }
+}
+
+// ---------- Stats & Streak ----------
+function computeStats() {
+  const today = localDateStr();
+  let todaySessions = 0;
+  let todaySec = 0;
+  let totalSec = 0;
+  const days = new Set();
+  for (const item of prefs.history) {
+    totalSec += item.seconds;
+    days.add(item.date);
+    if (item.date === today) {
+      todaySessions++;
+      todaySec += item.seconds;
+    }
+  }
+  let streak = 0;
+  const cursor = new Date();
+  if (!days.has(localDateStr(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while (days.has(localDateStr(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return {
+    totalSessions: prefs.history.length,
+    totalMin: Math.round(totalSec / 60),
+    todaySessions,
+    todayMin: Math.max(0, Math.round(todaySec / 60)),
+    streak
+  };
+}
+
+// ---------- Rendering ----------
+function applyLanguage() {
+  const t = messages[currentLang] || messages.en;
+  const copy = getAppCopy(currentLang);
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  document.title = copy.appTitle;
+
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.content = copy.metaDesc;
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleTitle) appleTitle.content = copy.appTitle;
+
+  document.getElementById('appTitle').textContent = copy.appTitle;
+  const verEl = document.getElementById('version');
+  verEl.textContent = '';
+  const verText = document.createTextNode(RELEASE + ' · Beta ');
+  const byline = document.createElement('span');
+  byline.className = 'byline';
+  byline.textContent = 'by TaiOne';
+  verEl.append(verText, byline);
+
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const key = el.dataset.text;
+    if (t[key]) el.textContent = t[key];
+  }
+
+  document.getElementById('close').setAttribute('aria-label', t.close);
+  document.getElementById('help').setAttribute('aria-label', t.help);
+  document.getElementById('language').setAttribute('aria-label', t.language);
+  document.getElementById('routineTabs').setAttribute('aria-label', copy.routinesLabel);
+  document.getElementById('tabMorning').textContent = copy.routines.morning;
+  document.getElementById('tabDesk').textContent = copy.routines.desk;
+  document.getElementById('tabPostRun').textContent = copy.routines.postRun;
+  document.getElementById('tabBedtime').textContent = copy.routines.bedtime;
+
+  document.getElementById('prevBtn').setAttribute('aria-label', copy.prevAria);
+  document.getElementById('nextBtn').setAttribute('aria-label', copy.nextAria);
+  document.getElementById('resetBtn').setAttribute('aria-label', copy.resetAria);
+  document.getElementById('soundToggle').setAttribute('aria-label', copy.soundAria);
+  document.getElementById('poseSvg').setAttribute('aria-label', copy.poseDiagram);
+
+  document.getElementById('queueTitle').textContent = copy.queueTitle;
+  document.getElementById('miniTodayLabel').textContent = copy.todayLabel;
+  document.getElementById('miniStreakLabel').textContent = copy.streakLabel;
+  document.getElementById('miniTotalLabel').textContent = copy.sessionsLabel;
+
+  document.getElementById('completeTitle').textContent = copy.completeTitle;
+  document.getElementById('completeSub').textContent = copy.completeSub;
+  document.getElementById('statTimeLabel').textContent = copy.statTime;
+  document.getElementById('statPosesLabel').textContent = copy.statPoses;
+  document.getElementById('statTodayLabel').textContent = copy.todayLabel;
+  document.getElementById('statStreakLabel').textContent = copy.streakLabel;
+  document.getElementById('repeatBtn').textContent = copy.repeatBtn;
+  document.getElementById('shareSummaryBtn').textContent = copy.shareSummaryBtn;
+  document.getElementById('shareBtnLabel').textContent = copy.shareBtn;
+
+  document.getElementById('audioNotice').textContent = copy.audioNotice;
+  document.getElementById('prefsHeading').textContent = copy.prefsHeading;
+  document.getElementById('transitionLabel').textContent = copy.transitionLabel;
+  document.getElementById('paceLabel').textContent = copy.paceLabel;
+  document.getElementById('prefSoundLabel').textContent = copy.prefSoundLabel;
+  document.getElementById('testSoundBtn').textContent = copy.testSound;
+  document.getElementById('audioHelpNote').textContent = copy.audioHelpNote;
+
+  document.getElementById('backupHeading').textContent = copy.backupHeading;
+  document.getElementById('exportJsonBtn').textContent = copy.exportJson;
+  document.getElementById('importJsonBtn').textContent = copy.importJson;
+  document.getElementById('clearHistoryBtn').textContent = copy.clearHistory;
+
+  document.getElementById('howToHeading').textContent = copy.howToHeading;
+  document.getElementById('howToP1').innerHTML = copy.howToP1;
+  document.getElementById('howToP2').innerHTML = copy.howToP2;
+  document.getElementById('howToP3').innerHTML = copy.howToP3;
+
+  const otherApps = document.getElementById('otherApps');
+  otherApps.textContent = copy.otherApps;
+  otherApps.setAttribute('aria-label', copy.otherAppsAria);
+
+  const feedback = document.getElementById('feedback');
+  if (feedback) {
+    feedback.setAttribute(
+      'href',
+      'https://peterkuo.github.io/webApps/feedback/?app=stretch-flow&v=' +
+        encodeURIComponent(RELEASE) + '&lang=' + encodeURIComponent(currentLang)
+    );
+  }
+
+  document.getElementById('errorText').textContent = copy.errorText;
+  document.getElementById('errorReload').textContent = copy.errorReload;
+  document.getElementById('errorReset').textContent = copy.errorReset;
+
+  const sel = document.getElementById('language');
+  const autoOpt = sel.querySelector('option[value="auto"]');
+  if (autoOpt) autoOpt.textContent = t.auto;
+  sel.value = prefs.lang || 'auto';
+
+  renderRoutineTimes();
+  renderPrefsUI();
+  renderSegmentsBar();
+  renderQueue();
+  renderStats();
+  renderStage();
+}
+
+function populateLanguageSelect() {
+  const sel = document.getElementById('language');
+  sel.replaceChildren();
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.textContent = (messages[currentLang] || messages.en).auto;
+  sel.append(autoOpt);
+  for (const [code, data] of Object.entries(messages)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = data.name;
+    sel.append(opt);
+  }
+  sel.value = prefs.lang || 'auto';
+}
+
+function renderRoutineTimes() {
+  const timeMap = {
+    morning: 'timeMorning',
+    desk: 'timeDesk',
+    postRun: 'timePostRun',
+    bedtime: 'timeBedtime'
+  };
+  for (const r of ROUTINES) {
+    const el = document.getElementById(timeMap[r.id]);
+    if (el) el.textContent = formatShortTime(routineTotalSec(r));
+  }
+  for (const btn of document.querySelectorAll('.routine-tab')) {
+    const selected = btn.dataset.routine === prefs.routine;
+    btn.setAttribute('aria-selected', String(selected));
+  }
+}
+
+function renderPrefsUI() {
+  const copy = getAppCopy(currentLang);
+  const soundBtn = document.getElementById('soundToggle');
+  soundBtn.setAttribute('aria-pressed', String(prefs.sound));
+  document.getElementById('soundIconOn').toggleAttribute('hidden', !prefs.sound);
+  document.getElementById('soundIconOff').toggleAttribute('hidden', prefs.sound);
+
+  const prefSoundBtn = document.getElementById('prefSoundToggle');
+  prefSoundBtn.setAttribute('aria-pressed', String(prefs.sound));
+  prefSoundBtn.textContent = prefs.sound ? copy.soundOn : copy.soundOff;
+
+  for (const btn of document.querySelectorAll('[data-transition]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.transition) === prefs.transitionSec));
+  }
+  for (const btn of document.querySelectorAll('[data-pace]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.pace) === prefs.pace));
+  }
+}
+
+function renderSegmentsBar() {
+  const bar = document.getElementById('segmentBar');
+  bar.replaceChildren();
+  for (const seg of segments) {
+    const wrap = document.createElement('div');
+    wrap.className = 'segment' + (seg.type !== 'hold' ? ' is-transition' : '');
+    const fill = document.createElement('div');
+    fill.className = 'segment-fill';
+    wrap.append(fill);
+    bar.append(wrap);
+  }
+}
+
+function updateSegmentProgress() {
+  const bar = document.getElementById('segmentBar');
+  const children = bar.children;
+  for (let i = 0; i < children.length; i++) {
+    const fill = children[i].firstChild;
+    if (!fill) continue;
+    if (isComplete || i < segIndex) {
+      fill.style.width = '100%';
+    } else if (i === segIndex && segDurationMs > 0) {
+      const ratio = Math.max(0, Math.min(1, 1 - remainingMs / segDurationMs));
+      fill.style.width = (ratio * 100).toFixed(1) + '%';
+    } else {
+      fill.style.width = '0%';
+    }
+  }
+}
+
+function renderQueue() {
+  const copy = getAppCopy(currentLang);
+  const routine = getRoutine(prefs.routine);
+  const list = document.getElementById('poseList');
+  list.replaceChildren();
+  const activePoseIdx = isComplete ? routine.poses.length : (segments[segIndex]?.poseIndex ?? 0);
+
+  routine.poses.forEach((pose, idx) => {
+    const info = copy.poses[pose.id];
+    const hold = scaledHoldSec(pose.duration);
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pose-row-btn';
+    if (idx < activePoseIdx || isComplete) btn.classList.add('is-done');
+    else if (idx === activePoseIdx) btn.classList.add('is-active');
+
+    const num = document.createElement('span');
+    num.className = 'row-index';
+    num.textContent = idx < activePoseIdx || isComplete ? '✓' : String(idx + 1);
+
+    const textWrap = document.createElement('span');
+    textWrap.className = 'row-info';
+    const title = document.createElement('span');
+    title.className = 'row-title';
+    title.textContent = info.name;
+    const sub = document.createElement('span');
+    sub.className = 'row-sub';
+    sub.textContent = info.target + ' · ' + (pose.bilateral ? copy.sideBoth : copy.sideLR);
+    textWrap.append(title, sub);
+
+    const dur = document.createElement('span');
+    dur.className = 'row-dur';
+    dur.dir = 'ltr';
+    dur.textContent = pose.bilateral ? hold + 's' : hold + 's ×2';
+
+    btn.append(num, textWrap, dur);
+    btn.addEventListener('click', () => jumpToPose(idx));
+    li.append(btn);
+    list.append(li);
+  });
+
+  document.getElementById('queueMeta').textContent =
+    (isComplete ? routine.poses.length : activePoseIdx + (hasStarted ? 0 : 0)) + ' / ' + routine.poses.length;
+}
+
+function renderStats() {
+  const copy = getAppCopy(currentLang);
+  const s = computeStats();
+  document.getElementById('miniTodayVal').textContent = s.todayMin + ' ' + copy.unitMin;
+  document.getElementById('miniStreakVal').textContent = s.streak + copy.unitDay;
+  document.getElementById('miniTotalVal').textContent = String(s.totalSessions);
+  document.getElementById('backupSummary').textContent =
+    copy.backupSummary(s.totalSessions, s.totalMin, s.streak);
+}
+
+function renderStage() {
+  const copy = getAppCopy(currentLang);
+  const routine = getRoutine(prefs.routine);
+  const card = document.getElementById('stageCard');
+  const sessionView = document.getElementById('sessionView');
+  const completeView = document.getElementById('completeView');
+  const transport = document.getElementById('transport');
+
+  sessionView.hidden = isComplete;
+  completeView.hidden = !isComplete;
+  transport.hidden = isComplete;
+
+  card.classList.toggle('is-running', isRunning && !isComplete);
+
+  if (isComplete) {
+    card.classList.remove('is-transition');
+    const s = computeStats();
+    document.getElementById('statTimeVal').textContent = formatShortTime(Math.max(1, sessionElapsedSec));
+    document.getElementById('statPosesVal').textContent = String(routine.poses.length);
+    document.getElementById('statTodayVal').textContent = String(s.todaySessions);
+    document.getElementById('statStreakVal').textContent = s.streak + copy.unitDay;
+    updateSegmentProgress();
+    return;
+  }
+
+  const seg = segments[segIndex] || segments[0];
+  if (!seg) return;
+  const poseInfo = copy.poses[seg.poseId];
+  const isTransition = seg.type === 'switch' || seg.type === 'rest';
+  card.classList.toggle('is-transition', isTransition);
+
+  const badge = document.getElementById('phaseBadge');
+  badge.className = 'phase-badge';
+  if (!hasStarted) {
+    badge.textContent = copy.phaseReady;
+  } else if (!isRunning) {
+    badge.textContent = copy.phasePaused;
+  } else if (seg.type === 'switch') {
+    badge.textContent = copy.phaseSwitch;
+    badge.classList.add('is-switch');
+  } else if (seg.type === 'rest') {
+    badge.textContent = copy.phaseRest;
+    badge.classList.add('is-rest');
+  } else if (seg.side === 'left') {
+    badge.textContent = copy.phaseLeft;
+    badge.classList.add('is-left');
+  } else if (seg.side === 'right') {
+    badge.textContent = copy.phaseRight;
+    badge.classList.add('is-right');
+  } else {
+    badge.textContent = copy.phaseBoth;
+    badge.classList.add('is-both');
+  }
+
+  document.getElementById('stepCounter').textContent = (seg.poseIndex + 1) + ' / ' + routine.poses.length;
+  document.getElementById('poseName').textContent = poseInfo.name;
+  document.getElementById('poseTarget').textContent = poseInfo.target;
+  document.getElementById('poseCue').textContent = poseInfo.cue;
+
+  const svg = document.getElementById('poseSvg');
+  svg.innerHTML = POSE_SVGS[seg.poseId] || POSE_SVGS.neckTilt;
+  svg.classList.toggle('is-mirrored', seg.side === 'right' || seg.side === 'switch');
+
+  const nextHold = segments.slice(segIndex + 1).find(s => s.type === 'hold');
+  document.getElementById('nextLabel').textContent = copy.nextLabel;
+  if (seg.side === 'left') {
+    document.getElementById('nextName').textContent = copy.nextSwitch;
+    document.getElementById('nextDur').textContent = scaledHoldSec(routine.poses[seg.poseIndex].duration) + 's';
+  } else if (nextHold) {
+    document.getElementById('nextName').textContent = copy.poses[nextHold.poseId].name;
+    document.getElementById('nextDur').textContent = nextHold.duration + 's';
+  } else {
+    document.getElementById('nextName').textContent = copy.nextFinish;
+    document.getElementById('nextDur').textContent = '';
+  }
+
+  const playLabel = document.getElementById('playLabel');
+  playLabel.textContent = isRunning ? copy.pause : (hasStarted ? copy.resume : copy.start);
+  document.getElementById('playIcon').toggleAttribute('hidden', isRunning);
+  document.getElementById('pauseIcon').toggleAttribute('hidden', !isRunning);
+
+  document.getElementById('prevBtn').disabled = segIndex === 0 && !hasStarted;
+  document.getElementById('nextBtn').disabled = segIndex >= segments.length - 1;
+
+  updateTimerVisuals(true);
+  updateSegmentProgress();
+}
+
+function updateTimerVisuals(force = false) {
+  const copy = getAppCopy(currentLang);
+  const seg = segments[segIndex];
+  if (!seg) return;
+  const shownSec = Math.max(0, Math.ceil(remainingMs / 1000));
+  if (force || shownSec !== lastShownSec) {
+    lastShownSec = shownSec;
+    document.getElementById('timerDisplay').textContent = formatClock(shownSec);
+  }
+
+  const ring = document.getElementById('ringProgress');
+  ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+  const frac = segDurationMs > 0 ? Math.max(0, Math.min(1, remainingMs / segDurationMs)) : 0;
+  ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - frac));
+
+  let breathPhase = 0;
+  let breathText = copy.breathReady;
+  if (seg.type === 'switch') {
+    breathText = copy.breathSwitch;
+    breathPhase = 3;
+  } else if (seg.type === 'rest') {
+    breathText = copy.breathRest;
+    breathPhase = 4;
+  } else if (isRunning) {
+    const elapsedSec = (segDurationMs - remainingMs) / 1000;
+    const cycle = Math.floor(elapsedSec / 4) % 2;
+    breathPhase = cycle === 0 ? 1 : 2;
+    breathText = cycle === 0 ? copy.breathIn : copy.breathOut;
+  } else if (hasStarted) {
+    breathText = copy.breathPaused;
+    breathPhase = 5;
+  }
+  if (force || breathPhase !== lastBreathPhase) {
+    lastBreathPhase = breathPhase;
+    document.getElementById('breathCue').textContent = breathText;
+  }
+}
+
+// ---------- Session State Machine ----------
+function loadRoutine(id, preserveScroll = false) {
+  stopTimerLoop();
+  prefs.routine = id;
+  savePrefs();
+  const routine = getRoutine(id);
+  segments = buildSegments(routine);
+  segIndex = 0;
+  segDurationMs = (segments[0]?.duration || 25) * 1000;
+  remainingMs = segDurationMs;
+  isRunning = false;
+  hasStarted = false;
+  isComplete = false;
+  sessionElapsedSec = 0;
+  lastShownSec = -1;
+  lastBreathPhase = -1;
+  renderRoutineTimes();
+  renderSegmentsBar();
+  renderQueue();
+  renderStage();
+  syncWakeLock();
+  if (!preserveScroll) {
+    document.getElementById('stageCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function advanceSegment(fromAuto) {
+  if (segIndex < segments.length - 1) {
+    segIndex++;
+    const seg = segments[segIndex];
+    segDurationMs = seg.duration * 1000;
+    remainingMs = segDurationMs;
+    lastShownSec = -1;
+    lastBreathPhase = -1;
+    if (fromAuto) {
+      playCue(seg.type === 'switch' ? 'switch' : 'start');
+    }
+    renderQueue();
+    renderStage();
+    return true;
+  }
+  // Session finished!
+  completeSession();
+  return false;
+}
+
+function completeSession() {
+  stopTimerLoop();
+  isRunning = false;
+  isComplete = true;
+  const routine = getRoutine(prefs.routine);
+  const totalSec = routineTotalSec(routine);
+  if (sessionElapsedSec < 5) sessionElapsedSec = totalSec;
+  prefs.history.push({
+    date: localDateStr(),
+    routine: routine.id,
+    seconds: Math.max(5, Math.round(sessionElapsedSec)),
+    poses: routine.poses.length,
+    ts: Date.now()
+  });
+  if (prefs.history.length > 500) prefs.history = prefs.history.slice(-500);
+  savePrefs();
+  playCue('complete');
+  renderStats();
+  renderQueue();
+  renderStage();
+  syncWakeLock();
+}
+
+function startTimerLoop() {
+  if (rafId) return;
+  lastTickAt = performance.now();
+  const step = now => {
+    if (!isRunning) {
+      rafId = 0;
+      return;
+    }
+    const dt = Math.min(250, Math.max(0, now - lastTickAt));
+    lastTickAt = now;
+    const prevSec = Math.ceil(remainingMs / 1000);
+    remainingMs -= dt;
+    sessionElapsedSec += dt / 1000;
+    const currSec = Math.ceil(remainingMs / 1000);
+
+    if (currSec !== prevSec && currSec <= 3 && currSec >= 1) {
+      playCue('tick');
+    }
+
+    if (remainingMs <= 0) {
+      remainingMs = 0;
+      const moved = advanceSegment(true);
+      if (!moved) return;
+    } else {
+      updateTimerVisuals(false);
+      updateSegmentProgress();
+    }
+    rafId = requestAnimationFrame(step);
+  };
+  rafId = requestAnimationFrame(step);
+}
+
+function stopTimerLoop() {
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+}
+
+function togglePlay() {
+  if (isComplete) {
+    loadRoutine(prefs.routine, true);
+  }
+  ensureAudio();
+  if (isRunning) {
+    isRunning = false;
+    stopTimerLoop();
+  } else {
+    if (!hasStarted) {
+      hasStarted = true;
+      playCue('start');
+    }
+    isRunning = true;
+    startTimerLoop();
+  }
+  renderStage();
+  syncWakeLock();
+}
+
+function stepPrev() {
+  if (isComplete) {
+    loadRoutine(prefs.routine, true);
+    return;
+  }
+  const currentPose = segments[segIndex]?.poseIndex ?? 0;
+  const targetSeg = segments[segIndex]?.type === 'hold' && (segDurationMs - remainingMs > 2500)
+    ? segIndex
+    : Math.max(0, segments.findIndex(s => s.type === 'hold' && s.poseIndex === Math.max(0, currentPose - 1)));
+  segIndex = targetSeg === -1 ? 0 : targetSeg;
+  segDurationMs = segments[segIndex].duration * 1000;
+  remainingMs = segDurationMs;
+  lastShownSec = -1;
+  lastBreathPhase = -1;
+  renderQueue();
+  renderStage();
+}
+
+function stepNext() {
+  if (isComplete) return;
+  const currentPose = segments[segIndex]?.poseIndex ?? 0;
+  const nextHoldIdx = segments.findIndex((s, i) => i > segIndex && s.type === 'hold' && s.poseIndex >= currentPose);
+  if (nextHoldIdx !== -1) {
+    segIndex = nextHoldIdx;
+  } else {
+    segIndex = Math.min(segments.length - 1, segIndex + 1);
+  }
+  segDurationMs = segments[segIndex].duration * 1000;
+  remainingMs = segDurationMs;
+  lastShownSec = -1;
+  lastBreathPhase = -1;
+  renderQueue();
+  renderStage();
+}
+
+function jumpToPose(poseIdx) {
+  const targetIdx = segments.findIndex(s => s.type === 'hold' && s.poseIndex === poseIdx);
+  if (targetIdx === -1) return;
+  isComplete = false;
+  segIndex = targetIdx;
+  segDurationMs = segments[segIndex].duration * 1000;
+  remainingMs = segDurationMs;
+  lastShownSec = -1;
+  lastBreathPhase = -1;
+  if (!hasStarted) hasStarted = true;
+  renderQueue();
+  renderStage();
+}
+
+function resetRoutineWithUndo() {
+  if (!hasStarted && !isComplete && segIndex === 0) return;
+  const copy = getAppCopy(currentLang);
+  lastResetSnapshot = {
+    segIndex,
+    remainingMs,
+    segDurationMs,
+    hasStarted,
+    isRunning,
+    isComplete,
+    sessionElapsedSec
+  };
+  stopTimerLoop();
+  isRunning = false;
+  hasStarted = false;
+  isComplete = false;
+  segIndex = 0;
+  sessionElapsedSec = 0;
+  segDurationMs = (segments[0]?.duration || 25) * 1000;
+  remainingMs = segDurationMs;
+  lastShownSec = -1;
+  lastBreathPhase = -1;
+  renderQueue();
+  renderStage();
+  syncWakeLock();
+
+  showToast(copy.resetDone, () => {
+    if (!lastResetSnapshot) return;
+    const snap = lastResetSnapshot;
+    lastResetSnapshot = null;
+    segIndex = snap.segIndex;
+    remainingMs = snap.remainingMs;
+    segDurationMs = snap.segDurationMs;
+    hasStarted = snap.hasStarted;
+    isComplete = snap.isComplete;
+    sessionElapsedSec = snap.sessionElapsedSec;
+    isRunning = false;
+    lastShownSec = -1;
+    lastBreathPhase = -1;
+    renderQueue();
+    renderStage();
+  });
+}
+
+// ---------- Share (R053 + R102) ----------
+function getShareUrl() {
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    return location.origin + location.pathname;
+  }
+  return 'https://peterkuo.github.io/stretch-flow/';
+}
+
+async function doShare(withSummary = false) {
+  const copy = getAppCopy(currentLang);
+  const routine = getRoutine(prefs.routine);
+  const mins = Math.max(1, Math.round((withSummary ? sessionElapsedSec : routineTotalSec(routine)) / 60));
+  const text = withSummary
+    ? copy.shareSummaryText(copy.routines[routine.id], mins)
+    : copy.shareText;
+  const url = getShareUrl();
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: copy.shareTitle, text, url });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const combined = text + '\n' + url;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(combined);
+      showToast(copy.shareCopied);
+      return;
+    } catch { /* fallback below */ }
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = combined;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? copy.shareCopied : copy.shareFailed);
+  } catch {
+    showToast(copy.shareFailed);
+  }
+}
+
+// ---------- JSON Backup / Restore ----------
+function exportHistoryJson() {
+  const copy = getAppCopy(currentLang);
+  const payload = {
+    app: 'stretch-flow',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    preferences: {
+      sound: prefs.sound,
+      transitionSec: prefs.transitionSec,
+      pace: prefs.pace,
+      routine: prefs.routine
+    },
+    history: prefs.history
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.download = 'stretch-flow-backup-' + localDateStr() + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(copy.exported);
+}
+
+function importHistoryJson(file) {
+  const copy = getAppCopy(currentLang);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || ''));
+      if (!data || typeof data !== 'object' || data.app !== 'stretch-flow' || !Array.isArray(data.history)) {
+        showToast(copy.importInvalid);
+        return;
+      }
+      const existingTs = new Set(prefs.history.map(h => h.ts));
+      let added = 0;
+      for (const raw of data.history) {
+        const clean = normalizeHistoryEntry(raw);
+        if (clean && !existingTs.has(clean.ts)) {
+          prefs.history.push(clean);
+          existingTs.add(clean.ts);
+          added++;
+        }
+      }
+      prefs.history.sort((a, b) => a.ts - b.ts);
+      if (prefs.history.length > 500) prefs.history = prefs.history.slice(-500);
+      if (data.preferences && typeof data.preferences === 'object') {
+        if (typeof data.preferences.sound === 'boolean') prefs.sound = data.preferences.sound;
+        if ([0, 5, 10].includes(Number(data.preferences.transitionSec))) {
+          prefs.transitionSec = Number(data.preferences.transitionSec);
+        }
+        if ([0.75, 1, 1.5].includes(Number(data.preferences.pace))) {
+          prefs.pace = Number(data.preferences.pace);
+        }
+      }
+      savePrefs();
+      segments = buildSegments(getRoutine(prefs.routine));
+      renderRoutineTimes();
+      renderPrefsUI();
+      renderStats();
+      renderQueue();
+      renderStage();
+      showToast(copy.imported(added));
+    } catch {
+      showToast(copy.importInvalid);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearHistoryWithUndo() {
+  const copy = getAppCopy(currentLang);
+  if (!prefs.history.length) return;
+  lastHistorySnapshot = prefs.history.slice();
+  prefs.history = [];
+  savePrefs();
+  renderStats();
+  showToast(copy.historyCleared, () => {
+    if (!lastHistorySnapshot) return;
+    prefs.history = lastHistorySnapshot;
+    lastHistorySnapshot = null;
+    savePrefs();
+    renderStats();
+  });
+}
+
+// ---------- Error Escape Hatch ----------
+function showErrorBanner() {
+  const banner = document.getElementById('errorBanner');
+  if (banner) banner.hidden = false;
+}
+
+window.addEventListener('error', () => showErrorBanner());
+window.addEventListener('unhandledrejection', () => showErrorBanner());
+
+// ---------- Wire Events ----------
+function init() {
+  populateLanguageSelect();
+  segments = buildSegments(getRoutine(prefs.routine));
+  segDurationMs = (segments[0]?.duration || 25) * 1000;
+  remainingMs = segDurationMs;
+  applyLanguage();
+
+  const helpDialog = document.getElementById('helpDialog');
+
+  document.getElementById('help').addEventListener('click', () => {
+    if (typeof helpDialog.showModal === 'function') helpDialog.showModal();
+    else helpDialog.setAttribute('open', '');
+  });
+
+  document.getElementById('close').addEventListener('click', () => {
+    if (typeof helpDialog.close === 'function') helpDialog.close();
+    else helpDialog.removeAttribute('open');
+  });
+
+  helpDialog.addEventListener('click', e => {
+    if (e.target === helpDialog) helpDialog.close();
+  });
+
+  document.getElementById('language').addEventListener('change', e => {
+    const val = e.target.value;
+    prefs.lang = val === 'auto' ? null : val;
+    savePrefs();
+    currentLang = resolveLanguage();
+    applyLanguage();
+  });
+
+  for (const btn of document.querySelectorAll('.routine-tab')) {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.routine === prefs.routine && !hasStarted && !isComplete) return;
+      loadRoutine(btn.dataset.routine, true);
+    });
+  }
+
+  document.getElementById('playBtn').addEventListener('click', togglePlay);
+  document.getElementById('prevBtn').addEventListener('click', stepPrev);
+  document.getElementById('nextBtn').addEventListener('click', stepNext);
+  document.getElementById('resetBtn').addEventListener('click', resetRoutineWithUndo);
+  document.getElementById('repeatBtn').addEventListener('click', () => {
+    loadRoutine(prefs.routine, true);
+    togglePlay();
+  });
+
+  function toggleSound() {
+    prefs.sound = !prefs.sound;
+    savePrefs();
+    renderPrefsUI();
+    if (prefs.sound) playCue('start');
+  }
+  document.getElementById('soundToggle').addEventListener('click', toggleSound);
+  document.getElementById('prefSoundToggle').addEventListener('click', toggleSound);
+
+  document.getElementById('testSoundBtn').addEventListener('click', () => {
+    const prev = prefs.sound;
+    prefs.sound = true;
+    playCue('switch');
+    prefs.sound = prev;
+    showToast(getAppCopy(currentLang).soundPlayed);
+  });
+
+  for (const btn of document.querySelectorAll('[data-transition]')) {
+    btn.addEventListener('click', () => {
+      prefs.transitionSec = Number(btn.dataset.transition);
+      savePrefs();
+      const poseIdx = segments[segIndex]?.poseIndex ?? 0;
+      segments = buildSegments(getRoutine(prefs.routine));
+      const newIdx = segments.findIndex(s => s.type === 'hold' && s.poseIndex === poseIdx);
+      segIndex = newIdx === -1 ? 0 : newIdx;
+      if (!isRunning) {
+        segDurationMs = segments[segIndex].duration * 1000;
+        remainingMs = segDurationMs;
+      }
+      renderRoutineTimes();
+      renderPrefsUI();
+      renderSegmentsBar();
+      renderQueue();
+      renderStage();
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-pace]')) {
+    btn.addEventListener('click', () => {
+      prefs.pace = Number(btn.dataset.pace);
+      savePrefs();
+      const poseIdx = segments[segIndex]?.poseIndex ?? 0;
+      segments = buildSegments(getRoutine(prefs.routine));
+      const newIdx = segments.findIndex(s => s.type === 'hold' && s.poseIndex === poseIdx);
+      segIndex = newIdx === -1 ? 0 : newIdx;
+      if (!isRunning) {
+        segDurationMs = segments[segIndex].duration * 1000;
+        remainingMs = segDurationMs;
+      }
+      renderRoutineTimes();
+      renderPrefsUI();
+      renderSegmentsBar();
+      renderQueue();
+      renderStage();
+    });
+  }
+
+  document.getElementById('shareBtn').addEventListener('click', () => doShare(false));
+  document.getElementById('shareSummaryBtn').addEventListener('click', () => doShare(true));
+
+  document.getElementById('exportJsonBtn').addEventListener('click', exportHistoryJson);
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importJsonBtn').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', () => {
+    if (importFile.files?.[0]) {
+      importHistoryJson(importFile.files[0]);
+      importFile.value = '';
+    }
+  });
+  document.getElementById('clearHistoryBtn').addEventListener('click', clearHistoryWithUndo);
+
+  document.getElementById('toastUndo').addEventListener('click', () => {
+    if (typeof undoHandler === 'function') {
+      const fn = undoHandler;
+      hideToast();
+      fn();
+    }
+  });
+
+  document.getElementById('errorReload').addEventListener('click', () => {
+    const banner = document.getElementById('errorBanner');
+    if (banner) banner.hidden = true;
+    loadRoutine(prefs.routine, true);
+  });
+  document.getElementById('errorReset').addEventListener('click', () => {
+    safeRemove(STORE_KEY);
+    prefs = loadPrefs();
+    currentLang = resolveLanguage();
+    const banner = document.getElementById('errorBanner');
+    if (banner) banner.hidden = true;
+    populateLanguageSelect();
+    applyLanguage();
+    loadRoutine('morning', true);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncWakeLock();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || helpDialog.open) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === '?') {
+      e.preventDefault();
+      helpDialog.showModal();
+    } else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === 'ArrowLeft' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      stepPrev();
+    } else if (e.key === 'ArrowRight' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      stepNext();
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}
+</script>
+</body>
+</html>
